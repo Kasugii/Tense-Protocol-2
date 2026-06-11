@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TENSE PROTOCOL // LANG-S-1001</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,900;1,600;1,800&family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f; --bg2:#101018; --panel:#14141f; --panel2:#1a1a2a;
+  --line:#2a2a3d; --txt:#e8e8f0; --dim:#8a8aa0;
+  --acid:#c8f135; --cyan:#35e0f1; --mag:#f135a8; --orange:#ff8c35; --red:#ff4757; --green:#2ed573;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;
+  background-image:
+    repeating-linear-gradient(45deg,transparent 0 38px,rgba(200,241,53,.015) 38px 40px),
+    radial-gradient(ellipse at 80% -10%,rgba(53,224,241,.07),transparent 50%),
+    radial-gradient(ellipse at 10% 110%,rgba(241,53,168,.05),transparent 50%);}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;
+  background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));margin-bottom:18px}
+.logo{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:30px;letter-spacing:1px;line-height:.9}
+.logo span{color:var(--acid)}
+.logo small{display:block;font-family:'Share Tech Mono';font-style:normal;font-weight:400;font-size:10px;color:var(--dim);letter-spacing:3px;margin-top:4px}
+.stats{display:flex;gap:10px}
+.stat{text-align:center;padding:6px 14px;background:var(--bg);border:1px solid var(--line)}
+.stat b{display:block;font-family:'Barlow Condensed';font-weight:900;font-size:22px;color:var(--acid)}
+.stat.s2 b{color:var(--cyan)} .stat.s3 b{color:var(--mag)}
+.stat i{font-style:normal;font-family:'Share Tech Mono';font-size:9px;color:var(--dim);letter-spacing:1px}
+
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{flex:1;min-width:140px;cursor:pointer;padding:13px 10px;text-align:center;background:var(--panel);border:1px solid var(--line);
+  font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-size:18px;letter-spacing:1px;color:var(--dim);
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:.15s;user-select:none}
+.tab:hover{color:var(--txt);border-color:var(--acid)}
+.tab.on{background:var(--acid);color:#0a0a0f;border-color:var(--acid)}
+.tab.on.t2{background:var(--cyan)} .tab.on.t3{background:var(--mag)}
+
+.panel{display:none}.panel.on{display:block;animation:slide .25s ease}
+@keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);padding:24px;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));position:relative;margin-bottom:14px}
+.tag{display:inline-block;font-family:'Share Tech Mono';font-size:10px;letter-spacing:2px;color:#0a0a0f;background:var(--acid);padding:3px 10px;margin-bottom:14px}
+.tag.c{background:var(--cyan)} .tag.m{background:var(--mag);color:#fff}
+.sentence{font-size:22px;font-weight:600;line-height:1.5;margin-bottom:20px}
+.sentence .blank{color:var(--acid);border-bottom:2px dashed var(--acid);padding:0 4px}
+.sentence b.hl{color:var(--cyan);font-weight:800}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.sentence{font-size:18px}.logo{font-size:24px}}
+.opt{cursor:pointer;padding:13px 16px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:600;transition:.12s;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.opt:hover{border-color:var(--acid);transform:translateX(3px)}
+.opt .k{font-family:'Share Tech Mono';color:var(--dim);margin-right:8px;font-size:12px}
+.opt.good{background:rgba(46,213,115,.12);border-color:var(--green);color:var(--green)}
+.opt.bad{background:rgba(255,71,87,.12);border-color:var(--red);color:var(--red)}
+.opt.lock{pointer-events:none;opacity:.55}
+.opt.good,.opt.bad{opacity:1}
+
+/* INPUT MODE */
+.inrow{display:flex;gap:10px;flex-wrap:wrap}
+.tinput{flex:1;min-width:220px;background:var(--bg);border:1px solid var(--line);color:var(--txt);padding:14px 16px;
+  font-family:'Share Tech Mono';font-size:16px;letter-spacing:.5px;outline:none;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tinput:focus{border-color:var(--acid);box-shadow:0 0 0 1px var(--acid)}
+.tinput.good{border-color:var(--green);color:var(--green)}
+.tinput.bad{border-color:var(--red);color:var(--red)}
+.btn{cursor:pointer;background:var(--acid);color:#0a0a0f;border:none;padding:13px 28px;
+  font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:18px;letter-spacing:2px;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-size:14px;padding:13px 18px}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);filter:none}
+.cheatlist{display:none;margin-top:14px;padding:14px;background:var(--bg);border:1px dashed var(--line);
+  font-family:'Share Tech Mono';font-size:12px;color:var(--dim);line-height:2;column-count:2}
+.cheatlist.show{display:block}
+@media(max-width:640px){.cheatlist{column-count:1}}
+.cheatlist b{color:var(--cyan)}
+
+.explain{margin-top:18px;padding:16px;background:var(--bg);border-left:3px solid var(--cyan);display:none;font-size:14px;line-height:1.65}
+.explain.show{display:block;animation:slide .2s}
+.explain .formula{font-family:'Share Tech Mono';color:var(--acid);font-size:13px;display:block;margin-bottom:6px}
+.explain .clue{color:var(--orange);font-weight:700}
+.explain .ans{color:var(--green);font-weight:800}
+
+.next{margin-top:16px;display:none;cursor:pointer;background:var(--acid);color:#0a0a0f;border:none;padding:13px 34px;
+  font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:18px;letter-spacing:2px;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.next.show{display:inline-block}
+.next:hover{filter:brightness(1.15)}
+
+.fb{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:24px;margin-top:14px;display:none}
+.fb.show{display:block;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.fb.win{color:var(--green)} .fb.lose{color:var(--red)}
+
+.tip{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);margin-bottom:10px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.tip-h{cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;user-select:none}
+.tip-h:hover{background:rgba(200,241,53,.04)}
+.tip-num{font-family:'Share Tech Mono';font-size:11px;background:var(--mag);padding:2px 8px;color:#fff}
+.tip-h h3{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-size:20px;letter-spacing:.5px;flex:1}
+.tip-h .arr{color:var(--dim);transition:.2s;font-size:12px}
+.tip.open .arr{transform:rotate(90deg);color:var(--acid)}
+.tip-b{display:none;padding:0 18px 18px;font-size:14px;line-height:1.7}
+.tip.open .tip-b{display:block}
+.tip-b .f{font-family:'Share Tech Mono';font-size:13px;color:var(--acid);background:var(--bg);padding:8px 12px;display:block;margin:8px 0;border-left:2px solid var(--acid)}
+.tip-b .ex{color:var(--cyan);font-style:italic}
+.tip-b .mk{color:var(--orange);font-weight:700}
+.tip-b .warn{color:var(--mag);font-weight:700}
+.tip-b ul{margin:6px 0 6px 20px}
+
+.progress{height:4px;background:var(--bg);margin-bottom:18px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,var(--acid),var(--cyan));width:0%;transition:.4s}
+
+.combo{position:fixed;top:14px;right:14px;font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:34px;
+  color:var(--orange);text-shadow:0 0 18px rgba(255,140,53,.6);opacity:0;pointer-events:none;z-index:99}
+.combo.go{animation:comboA .8s ease}
+@keyframes comboA{0%{opacity:0;transform:scale(.5) rotate(-8deg)}25%{opacity:1;transform:scale(1.2) rotate(3deg)}70%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}
+
+.intro{font-family:'Share Tech Mono';font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:14px;line-height:1.7}
+.intro b{color:var(--acid)}
+</style>
+</head>
+<body>
+<div class="combo" id="combo">COMBO x2</div>
+<div class="wrap">
+
+<header>
+  <div class="logo">TENSE<span>//</span>PROTOCOL<small>LANG-S-1001 · EXAM PREP · ULB</small></div>
+  <div class="stats">
+    <div class="stat"><b id="stXp">0</b><i>XP</i></div>
+    <div class="stat s2"><b id="stAcc">--%</b><i>PRÉCISION</i></div>
+    <div class="stat s3"><b id="stStreak">0</b><i>STREAK</i></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab on" data-p="p1">⚡ IDENTIFIER LE TEMPS</div>
+  <div class="tab t2" data-p="p2">🎯 QCM TYPE EXAMEN</div>
+  <div class="tab t3" data-p="p3">📖 TIPS DE SURVIE</div>
+</div>
+
+<!-- ============ MODE 1 : TYPE THE TENSE ============ -->
+<div class="panel on" id="p1">
+  <div class="intro">&gt; MISSION : <b>TAPE</b> le nom du temps du verbe en surbrillance (en anglais). Pas de propositions — c'est ton cerveau qui bosse. Fautes de frappe et accents tolérés. <b>ENTER</b> pour valider.</div>
+  <div class="progress"><div id="prog1"></div></div>
+  <div class="card">
+    <span class="tag">TENSE SCAN — MANUAL INPUT</span>
+    <div class="sentence" id="q1s"></div>
+    <div class="inrow">
+      <input class="tinput" id="q1i" type="text" placeholder="ex: present perfect continuous..." autocomplete="off" spellcheck="false">
+      <button class="btn" id="q1v">VALIDER</button>
+      <button class="btn ghost" id="q1h">LISTE DES TEMPS</button>
+    </div>
+    <div class="cheatlist" id="q1cheat">
+      <b>present simple</b> · I play<br>
+      <b>present continuous</b> · I am playing<br>
+      <b>present perfect</b> · I have played<br>
+      <b>present perfect continuous</b> · I have been playing<br>
+      <b>past simple</b> · I played<br>
+      <b>past continuous</b> · I was playing<br>
+      <b>past perfect</b> · I had played<br>
+      <b>past perfect continuous</b> · I had been playing<br>
+      <b>future will</b> · I will play<br>
+      <b>going to</b> · I am going to play<br>
+      <b>passive</b> · it is/was played<br>
+      <b>conditional 1 / 2 / 3</b> · if...<br>
+      <b>modal perfect</b> · should have played
+    </div>
+    <div class="fb" id="q1f"></div>
+    <div class="explain" id="q1e"></div>
+    <button class="next" id="q1n">SUIVANT ▸</button>
+  </div>
+</div>
+
+<!-- ============ MODE 2 : MCQ ============ -->
+<div class="panel" id="p2">
+  <div class="intro">&gt; MISSION : QCM à trous au format <b>exact de ton examen</b> (1 seule bonne réponse). Choisis la forme verbale correcte.</div>
+  <div class="progress"><div id="prog2"></div></div>
+  <div class="card">
+    <span class="tag c">EXAM SIMULATION</span>
+    <div class="sentence" id="q2s"></div>
+    <div class="opts" id="q2o"></div>
+    <div class="fb" id="q2f"></div>
+    <div class="explain" id="q2e"></div>
+    <button class="next" id="q2n">SUIVANT ▸</button>
+  </div>
+</div>
+
+<!-- ============ MODE 3 : TIPS ============ -->
+<div class="panel" id="p3">
+  <div class="intro">&gt; ARCHIVE : ta fiche de grammaire, version augmentée. Clique pour déployer chaque module.</div>
+  <div id="tips"></div>
+</div>
+
+</div>
+
+<script>
+// ===================== TENSE KEYS + ACCEPTED ANSWERS =====================
+var T = {
+  PS:{n:"Present Simple", al:["presentsimple","simplepresent","present"]},
+  PC:{n:"Present Continuous", al:["presentcontinuous","presentprogressive","presentcontinu","becontinuous"]},
+  PP:{n:"Present Perfect", al:["presentperfect","presentperfectsimple","presentparfait"]},
+  PPC:{n:"Present Perfect Continuous", al:["presentperfectcontinuous","presentperfectprogressive","presentperfectcontinu"]},
+  PAS:{n:"Past Simple", al:["pastsimple","simplepast","preterit","past","passesimple"]},
+  PAC:{n:"Past Continuous", al:["pastcontinuous","pastprogressive","pastcontinu"]},
+  PAP:{n:"Past Perfect", al:["pastperfect","pastperfectsimple","pluperfect","plusqueparfait"]},
+  PAPC:{n:"Past Perfect Continuous", al:["pastperfectcontinuous","pastperfectprogressive"]},
+  FUT:{n:"Futur (will)", al:["will","futurwill","futurewill","futuresimple","futursimple","future","futur","willfuture","willfutur"]},
+  GOI:{n:"Futur (going to)", al:["goingto","begoingto","futuregoingto","futurgoingto","futurproche","goingtofuture"]},
+  PASS:{n:"Voix Passive", al:["passive","passif","voixpassive","passivevoice","presentpassive","pastpassive","futurepassive","passivepresent","passivepast","modalpassive","passifpresent","passifpasse"]},
+  CD1:{n:"Conditionnel 1 (réel)", al:["conditional1","conditionnel1","firstconditional","cond1","conditionalone","conditionnelreel","conditional"]},
+  CD2:{n:"Conditionnel 2 (imaginaire)", al:["conditional2","conditionnel2","secondconditional","cond2","conditionaltwo","conditionnelimaginaire"]},
+  CD3:{n:"Conditionnel 3 (regret)", al:["conditional3","conditionnel3","thirdconditional","cond3","conditionalthree","conditionnelregret"]},
+  MOD:{n:"Modal perfect (should have)", al:["modalperfect","shouldhave","shouldnthave","modalhave","regret","modal","modalperfectpast"]}
+};
+function norm(s){
+  s=s.toLowerCase();
+  s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  s=s.replace(/[^a-z0-9]/g,'');
+  return s;
+}
+// levenshtein for typo tolerance
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>3) return 99;
+  var m=[],i,j;
+  for(i=0;i<=a.length;i++){m[i]=[i]}
+  for(j=0;j<=b.length;j++){m[0][j]=j}
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)
+    m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return m[a.length][b.length];
+}
+function checkAnswer(input,key){
+  var n=norm(input);
+  if(!n) return false;
+  var tol = n.length>=10?2:(n.length>=6?1:0);
+  var als=T[key].al.concat([norm(T[key].n)]);
+  for(var i=0;i<als.length;i++){
+    if(n===als[i]) return true;
+    if(tol>0 && lev(n,als[i])<=tol) return true;
+  }
+  return false;
+}
+
+// ===================== DATA : IDENTIFY (TYPE IT) =====================
+var Q1 = [
+ {s:'I <b class="hl">visited</b> London last year.', a:'PAS', clue:'last year', f:'verbe + ED / irrégulier', why:"Moment précis et terminé du passé. \"Last year, yesterday, in 2010, ago\" = Past Simple obligatoire."},
+ {s:'She <b class="hl">is working</b> now.', a:'PC', clue:'now', f:'TO BE (présent) + verbe-ING', why:"Action en train de se passer maintenant. \"Now, at the moment, Look!\" = Present Continuous."},
+ {s:'I <b class="hl">have lived</b> here for years.', a:'PP', clue:'for years', f:'HAVE/HAS + participe passé', why:"Action passée avec lien au présent (j'y vis encore)."},
+ {s:'I <b class="hl">have been studying</b> since 8 a.m.', a:'PPC', clue:'since 8 a.m. + durée', f:'HAVE/HAS BEEN + verbe-ING', why:"Commencé dans le passé, continue maintenant, accent sur la DURÉE."},
+ {s:'She <b class="hl">had left</b> before I arrived.', a:'PAP', clue:'before', f:'HAD + participe passé', why:"Action AVANT une autre action passée → la plus ancienne en Past Perfect."},
+ {s:'I <b class="hl">was studying</b> when she called.', a:'PAC', clue:'when + past simple', f:'WAS/WERE + verbe-ING', why:"Action en cours interrompue par une action courte."},
+ {s:'OK, I <b class="hl">will help</b> you with that. (je viens de le décider)', a:'FUT', clue:'décision sur le moment', f:'WILL + base verbale', why:"Décision spontanée, promesse = will."},
+ {s:'I <b class="hl">am going to study</b> tonight, it is planned.', a:'GOI', clue:'plan déjà décidé', f:'BE GOING TO + verbe', why:"Plan/intention déjà décidée = going to."},
+ {s:'The homework <b class="hl">was finished</b> by the student.', a:'PASS', clue:'by + agent', f:'TO BE + participe passé (+ by)', why:"Le sujet SUBIT l'action = voix passive (ici past passive)."},
+ {s:'If it rains, we <b class="hl">will have to cancel</b> the barbecue.', a:'CD1', clue:'if + présent → will', f:'If + present → WILL', why:"Conditionnel 1 = situation réelle/possible."},
+ {s:'If you found a wallet, <b class="hl">would</b> you <b class="hl">hand</b> it in?', a:'CD2', clue:'if + past simple → would', f:'If + past → WOULD', why:"Conditionnel 2 = imaginaire au présent."},
+ {s:'If only I had waited, I <b class="hl">wouldn\u2019t have missed</b> her.', a:'CD3', clue:'if + past perfect', f:'If + past perfect → WOULD HAVE + p.p.', why:"Conditionnel 3 = regret sur le passé."},
+ {s:'You <b class="hl">shouldn\u2019t have said</b> that.', a:'MOD', clue:'critique du passé', f:'SHOULD(N\u2019T) HAVE + p.p.', why:"Critique/regret d'une action passée."},
+ {s:'Water <b class="hl">boils</b> at 100 degrees.', a:'PS', clue:'vérité générale', f:'infinitif sans TO (+S 3e pers.)', why:"Vérité générale, fait permanent = Present Simple."},
+ {s:'We <b class="hl">haven\u2019t had</b> a training manager for a long time.', a:'PP', clue:'for a long time, et ça dure', f:'HAVE/HAS + participe passé', why:"Q48 de ton exam ! Situation qui dure jusqu'à maintenant → present perfect + FOR."},
+ {s:'They <b class="hl">were watching</b> TV while I was cooking.', a:'PAC', clue:'while', f:'WAS/WERE + verbe-ING', why:"Deux actions parallèles en cours dans le passé."},
+ {s:'She <b class="hl">has just finished</b> her essay.', a:'PP', clue:'just', f:'HAVE/HAS + p.p.', why:"Just, already, yet, ever, never = signaux present perfect."},
+ {s:'By the time we arrived, the film <b class="hl">had started</b>.', a:'PAP', clue:'by the time + passé', f:'HAD + p.p.', why:"Le film a commencé AVANT notre arrivée."},
+ {s:'Our products <b class="hl">are made</b> in Belgium.', a:'PASS', clue:'le sujet subit', f:'AM/IS/ARE + p.p.', why:"Present passive : les produits subissent l'action."},
+ {s:'I <b class="hl">have been working</b> here since 2020.', a:'PPC', clue:'since 2020 + durée', f:'HAVE BEEN + verbe-ING', why:"Since + point précis, accent sur la durée."},
+ {s:'Yesterday, the CEO <b class="hl">announced</b> the merger.', a:'PAS', clue:'yesterday', f:'verbe + ED / irrégulier', why:"Yesterday = jamais de present perfect !"},
+ {s:'Look at those clouds! It <b class="hl">is going to rain</b>.', a:'GOI', clue:'preuves visibles', f:'BE GOING TO + verbe', why:"Prédiction basée sur des indices visibles."},
+ {s:'The contract <b class="hl">cannot be changed</b> now.', a:'PASS', clue:'modal + be + p.p.', f:'MODAL + BE + p.p.', why:"Q2 de ton exam ! Modal passif."},
+ {s:'He usually <b class="hl">takes</b> the train to work.', a:'PS', clue:'usually', f:'infinitif (+S 3e pers.)', why:"Habitude = Present Simple."},
+ {s:'When I saw her, she <b class="hl">was talking</b> on the phone.', a:'PAC', clue:'action longue + action courte', f:'WAS/WERE + verbe-ING', why:"L'action longue était en cours quand la courte est arrivée."},
+ {s:'I <b class="hl">have never been</b> to Japan.', a:'PP', clue:'never (expérience de vie)', f:'HAVE/HAS + p.p.', why:"Expérience de vie jusqu'à maintenant."},
+ {s:'If I <b class="hl">were</b> richer, I wouldn\u2019t work at all.', a:'CD2', clue:'imaginaire au présent', f:'If + past → would', why:"\"If I were\" (pas was) en anglais formel."},
+ {s:'The report <b class="hl">will be published</b> next week.', a:'PASS', clue:'will + be + p.p.', f:'WILL BE + p.p.', why:"Futur passif : le rapport subit l'action."},
+ {s:'We <b class="hl">had been waiting</b> for two hours when the train finally came.', a:'PAPC', clue:'durée avant une action passée', f:'HAD BEEN + verbe-ING', why:"Past Perfect Continuous : durée AVANT une autre action passée."},
+ {s:'She <b class="hl">works</b> for an accounting firm in Brussels.', a:'PS', clue:'situation permanente', f:'infinitif (+S 3e pers.)', why:"Situation stable (métier) = Present Simple."},
+ {s:'Listen! Somebody <b class="hl">is knocking</b> at the door.', a:'PC', clue:'Listen!', f:'TO BE (présent) + -ING', why:"Action en cours au moment où on parle."},
+ {s:'I <b class="hl">have already done</b> my homework.', a:'PP', clue:'already', f:'HAVE/HAS + p.p.', why:"Already = signal du present perfect."},
+ {s:'He <b class="hl">didn\u2019t come</b> to the lecture two days ago.', a:'PAS', clue:'two days ago', f:'DID NOT + base verbale', why:"Ago = past simple. Négation : did not + infinitif."},
+ {s:'The students <b class="hl">were given</b> an extra week for the essay.', a:'PASS', clue:'le sujet reçoit/subit', f:'WAS/WERE + p.p.', why:"Past passive : on LEUR a donné — ils subissent."},
+ {s:'This time tomorrow, I <b class="hl">will be flying</b> to Tokyo.', a:'FUT', clue:'this time tomorrow', f:'WILL BE + verbe-ING (future continuous)', why:"Future continuous : action en cours à un moment futur. Famille du futur will."},
+ {s:'My sister <b class="hl">has been learning</b> Japanese lately.', a:'PPC', clue:'lately', f:'HAVE/HAS BEEN + -ING', why:"Lately, all day = perfect continuous (durée récente)."},
+ {s:'When she arrived, the meeting <b class="hl">had already begun</b>.', a:'PAP', clue:'already + 2 actions passées', f:'HAD + p.p.', why:"La réunion a commencé AVANT son arrivée."},
+ {s:'Don\u2019t call at 8, we <b class="hl">will be having</b> dinner.', a:'FUT', clue:'moment précis du futur', f:'WILL BE + -ING', why:"Action en cours à un moment futur précis = future continuous (famille will)."},
+ {s:'English <b class="hl">is spoken</b> all over the world.', a:'PASS', clue:'le sujet subit', f:'IS/ARE + p.p.', why:"Present passive, vérité générale."},
+ {s:'If we <b class="hl">don\u2019t hurry</b>, we will miss the train.', a:'CD1', clue:'if + présent', f:'If + present → will', why:"Conditionnel 1 : situation réelle. Le présent est dans la partie if."},
+ {s:'I <b class="hl">would buy</b> a house if I won the lottery.', a:'CD2', clue:'situation imaginaire', f:'WOULD + base verbale', why:"Conditionnel 2, partie résultat : would + base."},
+ {s:'They <b class="hl">would have arrived</b> on time if they had taken the metro.', a:'CD3', clue:'regret du passé', f:'WOULD HAVE + p.p.', why:"Conditionnel 3, partie résultat."},
+ {s:'You <b class="hl">should have studied</b> the conditionals earlier!', a:'MOD', clue:'reproche sur le passé', f:'SHOULD HAVE + p.p.', why:"Modal perfect = regret/critique d'une action passée."},
+ {s:'Prices <b class="hl">have risen</b> sharply over the past few years.', a:'PP', clue:'over the past few years', f:'HAVE/HAS + p.p.', why:"Période qui touche le présent = present perfect. (rise-rose-risen !)"},
+ {s:'While we <b class="hl">were discussing</b> the project, the power went out.', a:'PAC', clue:'while', f:'WAS/WERE + -ING', why:"Action en cours interrompue."},
+ {s:'The Eiffel Tower <b class="hl">was built</b> in 1889.', a:'PASS', clue:'in 1889 + sujet subit', f:'WAS/WERE + p.p.', why:"Past passive avec date précise."},
+ {s:'I <b class="hl">am meeting</b> the professor tomorrow at 10. (rendez-vous fixé)', a:'PC', clue:'arrangement fixé', f:'TO BE + -ING (futur arrangé)', why:"Piège ! Present continuous pour un arrangement futur déjà fixé (agenda)."},
+ {s:'The sun <b class="hl">rises</b> in the east.', a:'PS', clue:'vérité universelle', f:'infinitif (+S)', why:"Vérité universelle = present simple."},
+ {s:'How long <b class="hl">have</b> you <b class="hl">been waiting</b>?', a:'PPC', clue:'how long + maintenant', f:'HAVE BEEN + -ING', why:"Durée jusqu'à maintenant, question."},
+ {s:'I <b class="hl">had never seen</b> snow before I moved to Belgium.', a:'PAP', clue:'before + action passée', f:'HAD + p.p.', why:"Expérience AVANT un point du passé."},
+ {s:'The exam results <b class="hl">are being checked</b> right now.', a:'PASS', clue:'be being + p.p.', f:'AM/IS/ARE BEING + p.p.', why:"Present continuous passive : action subie en cours."},
+ {s:'She said she <b class="hl">would call</b> me back.', a:'CD2', clue:'would (futur dans le passé)', f:'WOULD + base', why:"Would = forme du conditionnel (ici futur dans le passé, famille conditional)."},
+ {s:'Hurry up! The train <b class="hl">leaves</b> at 9:15.', a:'PS', clue:'horaire fixe', f:'infinitif (+S)', why:"Piège ! Present simple pour les horaires officiels (trains, cours), même au futur."},
+ {s:'We <b class="hl">must finish</b> this report by Friday... it <b class="hl">must be finished</b> by Friday.', a:'PASS', clue:'must be + p.p.', f:'MODAL + BE + p.p.', why:"2e partie : modal passif. Le rapport subit."},
+ {s:'I <b class="hl">didn\u2019t use to like</b> coffee, but now I love it.', a:'PAS', clue:'used to = habitude passée', f:'USED TO + base (famille past)', why:"Used to = habitude révolue du passé (famille past simple)."}
+];
+
+// ===================== DATA : EXAM-STYLE MCQ =====================
+var Q2 = [
+ {s:'We <span class="blank">____</span> the order yesterday but we haven\u2019t received it yet.',
+  o:['had promised','promised','were promised','had been promised'], a:2,
+  f:'yesterday + sens passif', why:"Q29 de ton examen ! On NOUS a promis la commande → passif. Yesterday → past. \"were promised\"."},
+ {s:'We <span class="blank">____</span> a training manager <span class="blank">____</span> a long time.',
+  o:['didn\u2019t have / since','haven\u2019t had / since','did not have / during','haven\u2019t had / for'], a:3,
+  f:'FOR + durée · SINCE + point de départ', why:"Q48 de ton examen ! Ça dure jusqu'à maintenant → present perfect. \"A long time\" = durée → FOR."},
+ {s:'Before Eurostar trains started, you <span class="blank">____</span> get to Paris in under 3 hours. Now you <span class="blank">____</span> do it in around two.',
+  o:['couldn\u2019t / can','can\u2019t / could','couldn\u2019t / could','can / can'], a:0,
+  f:'could = passé de can', why:"Q20 de ton examen ! Avant → couldn't. Maintenant → can."},
+ {s:'Oil stocks are running out, so obviously the price of petrol <span class="blank">____</span>.',
+  o:['is going to rise','will be increased','will raise','is going to decrease'], a:0,
+  f:'preuves présentes → GOING TO · rise ≠ raise', why:"Q53 de ton examen ! Prédiction avec évidence → going to. RISE = monter (intransitif), RAISE = augmenter qqch."},
+ {s:'If I <span class="blank">____</span> richer when I was younger, I <span class="blank">____</span> at all. I hate working!',
+  o:['had been / wouldn\u2019t have worked','would be / would have worked','were / wouldn\u2019t work','have been / would work'], a:0,
+  f:'If + past perfect → would have + p.p.', why:"Q55 de ton examen ! \"When I was younger\" = passé → conditionnel 3. Jamais de would dans la partie if !"},
+ {s:'You have signed the contract. It cannot <span class="blank">____</span> now.',
+  o:['be changing','be changed','have changed','change'], a:1,
+  f:'MODAL + BE + p.p.', why:"Q2 de ton examen ! Le contrat subit → modal passif → \"cannot be changed\"."},
+ {s:'She <span class="blank">____</span> in this company since she graduated.',
+  o:['works','is working','has worked','worked'], a:2,
+  f:'SINCE → present perfect', why:"Since + action qui continue = present perfect."},
+ {s:'While I <span class="blank">____</span> to the lecture, my phone suddenly rang.',
+  o:['listened','was listening','have listened','had listened'], a:1,
+  f:'WHILE → past continuous', why:"Action longue en cours interrompue par une action courte."},
+ {s:'By the time the professor arrived, all the students <span class="blank">____</span>.',
+  o:['left','have left','had left','were leaving'], a:2,
+  f:'by the time → past perfect', why:"Partis AVANT l'arrivée → had left."},
+ {s:'Look out! That shelf <span class="blank">____</span> on your head!',
+  o:['will fall','is going to fall','falls','is falling'], a:1,
+  f:'preuve visible → going to', why:"Prédiction immédiate basée sur ce qu'on voit."},
+ {s:'I <span class="blank">____</span> my homework yet.',
+  o:['didn\u2019t finish','haven\u2019t finished','hadn\u2019t finished','don\u2019t finish'], a:1,
+  f:'YET → present perfect', why:"Yet/already/just = present perfect."},
+ {s:'The new factory <span class="blank">____</span> by a Japanese company last year.',
+  o:['built','was built','has been built','is built'], a:1,
+  f:'BY + agent, last year → past passive', why:"By → passif. Last year → past. was/were + p.p."},
+ {s:'If it <span class="blank">____</span> tomorrow, we will cancel the barbecue.',
+  o:['will rain','rained','rains','would rain'], a:2,
+  f:'cond. 1 : if + PRÉSENT', why:"JAMAIS de will après if ! If + présent → will ailleurs."},
+ {s:'Sorry I\u2019m late — <span class="blank">____</span> long?',
+  o:['do you wait','have you been waiting','did you wait','are you waiting'], a:1,
+  f:'durée jusqu\u2019à maintenant', why:"L'attente continue jusqu'à maintenant → perfect continuous."},
+ {s:'This is the first time I <span class="blank">____</span> sushi.',
+  o:['eat','ate','have eaten','am eating'], a:2,
+  f:'first time → present perfect', why:"\"It's the first time...\" = toujours present perfect en anglais."},
+ {s:'The results <span class="blank">____</span> to the students next Monday.',
+  o:['will send','will be sent','are sending','have sent'], a:1,
+  f:'futur passif', why:"Les résultats subissent → will be sent."},
+ {s:'She <span class="blank">____</span> her keys, so she can\u2019t open the door now.',
+  o:['lost','has lost','had lost','was losing'], a:1,
+  f:'conséquence présente → present perfect', why:"Conséquence MAINTENANT → present perfect. LE piège francophone."},
+ {s:'When we lived in London, we <span class="blank">____</span> the museum every Sunday.',
+  o:['visited','have visited','were visiting','had visited'], a:0,
+  f:'habitude passée terminée → past simple', why:"Période finie (\"when we lived\") → present perfect impossible."},
+ {s:'If I <span class="blank">____</span> you, I would revise the conditionals tonight.',
+  o:['am','was','were','had been'], a:2,
+  f:'if I were you', why:"Conseil figé : toujours WERE, même à la 1re personne."},
+ {s:'The company\u2019s profits <span class="blank">____</span> steadily over the past few years.',
+  o:['rose','have risen','had risen','rise'], a:1,
+  f:'over the past few years → present perfect', why:"Période qui touche le présent → present perfect."},
+ {s:'I <span class="blank">____</span> for this exam since Monday and I\u2019m exhausted.',
+  o:['study','am studying','have been studying','studied'], a:2,
+  f:'since + durée + insistance', why:"Since Monday + insiste sur l'effort/durée → present perfect continuous."},
+ {s:'He <span class="blank">____</span> in three different countries before he settled in Belgium.',
+  o:['lived','has lived','had lived','was living'], a:2,
+  f:'before + action passée → past perfect', why:"Vécu AVANT de s'installer (passé) → had lived."},
+ {s:'Don\u2019t make noise! The baby <span class="blank">____</span>.',
+  o:['sleeps','is sleeping','has slept','slept'], a:1,
+  f:'maintenant → present continuous', why:"Action en cours au moment où on parle."},
+ {s:'Shakespeare <span class="blank">____</span> Romeo and Juliet in the 16th century.',
+  o:['has written','wrote','had written','was writing'], a:1,
+  f:'période passée terminée → past simple', why:"Personne morte + date passée → JAMAIS de present perfect."},
+ {s:'The minutes of the meeting <span class="blank">____</span> by the secretary every week.',
+  o:['write','are written','have written','wrote'], a:1,
+  f:'present passive', why:"Le compte-rendu subit l'action, habitude → are written."},
+ {s:'I promise I <span class="blank">____</span> you as soon as I arrive.',
+  o:['call','will call','am calling','would call'], a:1,
+  f:'promesse → will', why:"Promesse/décision = will. (Et après \"as soon as\" : présent, pas will !)"},
+ {s:'If she <span class="blank">____</span> harder, she would pass the exam.',
+  o:['studies','studied','will study','had studied'], a:1,
+  f:'cond. 2 : if + past simple', why:"Would dans le résultat → if + past simple. Imaginaire au présent."},
+ {s:'If you <span class="blank">____</span> me earlier, I could have helped you.',
+  o:['told','had told','would tell','tell'], a:1,
+  f:'cond. 3 : if + past perfect', why:"\"Could have helped\" → conditionnel 3 → if + had told."},
+ {s:'They <span class="blank">____</span> dinner when we knocked at the door.',
+  o:['had','were having','have had','have'], a:1,
+  f:'action en cours interrompue', why:"En train de dîner quand on a frappé → past continuous."},
+ {s:'My grandfather <span class="blank">____</span> smoking ten years ago.',
+  o:['has quit','quit','had quit','was quitting'], a:1,
+  f:'ago → past simple', why:"Ago = marqueur absolu du past simple."},
+ {s:'How many countries <span class="blank">____</span> so far in your life?',
+  o:['did you visit','have you visited','had you visited','do you visit'], a:1,
+  f:'so far → present perfect', why:"\"So far\" = jusqu'à maintenant → present perfect."},
+ {s:'The bridge <span class="blank">____</span> at the moment, so we have to take a detour.',
+  o:['repairs','is repairing','is being repaired','has repaired'], a:2,
+  f:'present continuous PASSIF', why:"Le pont subit une action en cours → is being repaired."},
+ {s:'I\u2019m sure you <span class="blank">____</span> the exam tomorrow. You know everything!',
+  o:['pass','will pass','are passing','passed'], a:1,
+  f:'prédiction/opinion → will', why:"Prédiction basée sur une opinion (\"I'm sure\") → will."},
+ {s:'We <span class="blank">____</span> to the cinema tonight. We already have the tickets.',
+  o:['will go','go','are going','have gone'], a:2,
+  f:'arrangement fixé → present continuous', why:"Plan fixé avec billets → present continuous (futur arrangé) ou going to."},
+ {s:'She was tired because she <span class="blank">____</span> all day.',
+  o:['worked','has been working','had been working','works'], a:2,
+  f:'durée avant un point passé', why:"Fatiguée (passé) à cause d'une durée AVANT → past perfect continuous."},
+ {s:'The train <span class="blank">____</span> at 9:15, so don\u2019t be late.',
+  o:['leaves','will leave','is going to leave','left'], a:0,
+  f:'horaire officiel → present simple', why:"Horaires fixes (trains, cours) = present simple, même pour le futur."},
+ {s:'You <span class="blank">____</span> me the truth from the beginning! Now it\u2019s too late.',
+  o:['should tell','should have told','must tell','would tell'], a:1,
+  f:'reproche sur le passé', why:"Reproche sur une action passée → should have + p.p."},
+ {s:'A lot of money <span class="blank">____</span> on advertising every year by big companies.',
+  o:['spends','is spent','has spent','spent'], a:1,
+  f:'present passive + by', why:"L'argent subit l'action, habitude annuelle → is spent."},
+ {s:'When I got home, I realized I <span class="blank">____</span> my laptop at the library.',
+  o:['forgot','have forgotten','had forgotten','was forgetting'], a:2,
+  f:'action AVANT une action passée', why:"Oublié AVANT de rentrer → past perfect."},
+ {s:'Students <span class="blank">____</span> to bring a black pen to the exam.',
+  o:['require','are required','have required','required'], a:1,
+  f:'passif (règle)', why:"Les étudiants subissent l'exigence → are required."},
+ {s:'I <span class="blank">____</span> English for six years now.',
+  o:['learn','am learning','have been learning','learned'], a:2,
+  f:'for + durée + now', why:"Durée qui continue jusqu'à maintenant → present perfect continuous."},
+ {s:'If we <span class="blank">____</span> the metro, we wouldn\u2019t have been late. (mais on ne l\u2019a pas pris)',
+  o:['took','had taken','would take','take'], a:1,
+  f:'cond. 3', why:"Regret du passé → if + past perfect."},
+ {s:'Look, the bus <span class="blank">____</span>! Run!',
+  o:['comes','is coming','has come','came'], a:1,
+  f:'Look! → present continuous', why:"On le voit arriver maintenant → present continuous."},
+ {s:'By next June, I <span class="blank">____</span> all my exams.',
+  o:['will pass','will have passed','am passing','have passed'], a:1,
+  f:'by + moment futur → future perfect', why:"Action achevée AVANT un point futur → will have + p.p. (future perfect)."},
+ {s:'The thief <span class="blank">____</span> by the police two hours after the robbery.',
+  o:['arrested','was arrested','has been arrested','is arrested'], a:1,
+  f:'past passive', why:"Le voleur subit + moment passé précis → was arrested."},
+ {s:'I always ask myself \u2013 do I really <span class="blank">____</span> to fly? I <span class="blank">____</span> go by plane if there is an alternative.',
+  o:['have / couldn\u2019t','ought / could','want / should','need / shouldn\u2019t'], a:3,
+  f:'NEED TO + conseil négatif', why:"Q54 de ton examen ! \"Do I need to fly?\" (ai-je besoin) + \"I shouldn't go by plane\" (je ne devrais pas). \"Want to\" ne colle pas avec le sens, \"ought\" exige \"ought TO\"."},
+ {s:'Two decades ago, blogs were seen <span class="blank">____</span> collection of cyberspace chat, read mainly by <span class="blank">____</span>.',
+  o:['as the / young people','like a / the young people','as a / the young','like the / the young'], a:2,
+  f:'SEEN AS + the + adjectif = groupe', why:"Q50 de ton examen ! \"Seen AS\" (jamais \"seen like\") + \"THE young\" = les jeunes en général (the + adjectif = groupe de personnes : the rich, the poor, the young)."},
+ {s:'<span class="blank">____</span> all three are successful businesspeople, they all had to <span class="blank">____</span> savings.',
+  o:['Even if / do','Though / do','However / make','Although / make'], a:3,
+  f:'ALTHOUGH + phrase · MAKE savings', why:"Q51 de ton examen ! Although + sujet + verbe (However = adverbe, pas conjonction ici). Et c'est \"MAKE savings\" (collocation), pas \"do savings\"."},
+ {s:'Most students find <span class="blank">____</span> to check their timetable on the website than on the notice boards.',
+  o:['more easy','it easier','that easier','it more easy'], a:1,
+  f:'find IT + comparatif court en -ER', why:"Q56 de ton examen ! Structure \"find it + adjectif\" obligatoire + adjectif court (easy) → easier, jamais \"more easy\"."},
+ {s:'<span class="blank">____</span> you ever <span class="blank">____</span> to London?',
+  o:['Did / go','Have / been','Have / gone','Were / been'], a:1,
+  f:'ever → present perfect · been vs gone', why:"Expérience de vie → present perfect. BEEN = y être allé et revenu. GONE = y être encore. Pour une expérience : have you ever BEEN."},
+ {s:'She can\u2019t answer the phone, she <span class="blank">____</span> a shower.',
+  o:['takes','is taking','has taken','took'], a:1,
+  f:'maintenant → present continuous', why:"Action en cours qui explique le présent → is taking."},
+ {s:'<span class="blank">____</span> he <span class="blank">____</span> in Brussels? — Yes, since 2019.',
+  o:['Does / live','Is / living','Has / lived','Did / live'], a:2,
+  f:'since → present perfect (question)', why:"La réponse \"since 2019\" impose le present perfect → Has he lived (ou has he been living)."},
+ {s:'The lights are off. They <span class="blank">____</span> be at home.',
+  o:['can\u2019t','mustn\u2019t','shouldn\u2019t','don\u2019t have to'], a:0,
+  f:'déduction logique négative → CAN\u2019T', why:"Déduction logique : must = sûrement vrai, CAN'T = sûrement faux. \"Mustn't\" = interdiction, pas déduction !"},
+ {s:'You <span class="blank">____</span> pay to enter the museum on Sundays, it\u2019s free.',
+  o:['mustn\u2019t','don\u2019t have to','can\u2019t','shouldn\u2019t'], a:1,
+  f:'absence d\u2019obligation', why:"Don't have to = pas besoin de. Mustn't = INTERDIT. Piège classique de ta fiche modaux !"},
+ {s:'Students <span class="blank">____</span> use their phones during the exam. It is strictly forbidden.',
+  o:['don\u2019t have to','mustn\u2019t','needn\u2019t','couldn\u2019t'], a:1,
+  f:'interdiction → MUSTN\u2019T', why:"Interdiction stricte = mustn't. Don't have to = simple absence d'obligation."},
+ {s:'He has an Italian accent. He <span class="blank">____</span> be from Italy.',
+  o:['can','must','should','would'], a:1,
+  f:'déduction logique positive → MUST', why:"Déduction quasi certaine = must. (Le contraire : can't be)."},
+ {s:'When I was a child, I <span class="blank">____</span> play football every Sunday.',
+  o:['used to','use to','was used to','am used to'], a:0,
+  f:'habitude passée révolue', why:"Used to + base verbale = habitude passée qui n'existe plus. À l'affirmatif : USED to (avec d)."},
+ {s:'I <span class="blank">____</span> like coffee, but now I drink it every day.',
+  o:['didn\u2019t use to','didn\u2019t used to','wasn\u2019t used to','not used to'], a:0,
+  f:'négation : didn\u2019t USE to', why:"Avec did, le verbe revient à la base : didn't USE to (sans d). Piège orthographique fréquent."},
+ {s:'<span class="blank">____</span> she <span class="blank">____</span> the report yesterday?',
+  o:['Did / finish','Did / finished','Has / finished','Does / finish'], a:0,
+  f:'yesterday → DID + base verbale', why:"Question au past simple : DID + sujet + BASE (jamais did + finished — l'auxiliaire porte déjà le passé !)."},
+ {s:'He <span class="blank">____</span> to the meeting because he was ill.',
+  o:['didn\u2019t came','didn\u2019t come','hasn\u2019t come','doesn\u2019t came'], a:1,
+  f:'didn\u2019t + BASE verbale', why:"Même règle : did(n't) + base. \"Didn't came\" est une faute classique de francophone."},
+ {s:'By the end of this year, the company <span class="blank">____</span> 500 new employees.',
+  o:['will hire','will have hired','hires','is hiring'], a:1,
+  f:'by + futur → future perfect', why:"Achevé AVANT un point futur → will have + p.p."},
+ {s:'I\u2019m exhausted because I <span class="blank">____</span> all night.',
+  o:['worked','have been working','had worked','work'], a:1,
+  f:'résultat présent + durée', why:"Fatigué MAINTENANT à cause d'une durée → present perfect continuous."},
+ {s:'The thieves <span class="blank">____</span> when the police arrived.',
+  o:['already escaped','had already escaped','have already escaped','were already escaping'], a:1,
+  f:'action AVANT une action passée', why:"Déjà partis AVANT l'arrivée de la police → past perfect."},
+ {s:'Our new offices <span class="blank">____</span> right now, so we work from home.',
+  o:['are renovated','are being renovated','have renovated','renovate'], a:1,
+  f:'passif continuous', why:"Action subie EN COURS → are being + p.p."},
+ {s:'A new manager <span class="blank">____</span> since the scandal broke out.',
+  o:['was appointed','has been appointed','is appointed','appointed'], a:1,
+  f:'since → present perfect PASSIF', why:"Since + conséquence présente + le manager subit → has been appointed."},
+ {s:'If the company <span class="blank">____</span> its prices, customers will go elsewhere.',
+  o:['will raise','raises','raised','would raise'], a:1,
+  f:'cond. 1 : if + présent (+ raise transitif)', why:"If + présent → will ailleurs. Et ici on augmente QQCH (les prix) → raise est correct."},
+ {s:'What <span class="blank">____</span> if you lost your job tomorrow?',
+  o:['will you do','would you do','do you do','did you do'], a:1,
+  f:'if + past simple → would', why:"Situation imaginaire (lost) → would dans la question."},
+ {s:'If the train hadn\u2019t been late, we <span class="blank">____</span> the meeting.',
+  o:['wouldn\u2019t miss','wouldn\u2019t have missed','won\u2019t miss','hadn\u2019t missed'], a:1,
+  f:'cond. 3 : would have + p.p.', why:"If + past perfect → would have + participe passé."},
+ {s:'Unless you <span class="blank">____</span> now, you will miss the deadline.',
+  o:['will start','start','started','would start'], a:1,
+  f:'UNLESS = if not → présent', why:"Unless = if...not → même règle : présent, jamais will."},
+ {s:'I wish I <span class="blank">____</span> more time to revise.',
+  o:['have','had','will have','would have'], a:1,
+  f:'wish + past simple (regret présent)', why:"I wish + past simple = regret sur le présent. (I wish + past perfect = regret sur le passé)."},
+ {s:'I wish I <span class="blank">____</span> harder for my January exam.',
+  o:['studied','had studied','would study','have studied'], a:1,
+  f:'wish + past perfect (regret passé)', why:"Regret sur le PASSÉ → wish + past perfect."},
+ {s:'Listen! They <span class="blank">____</span> about the merger in the meeting room.',
+  o:['talk','are talking','have talked','talked'], a:1,
+  f:'Listen! → present continuous', why:"On l'entend maintenant → action en cours."},
+ {s:'She <span class="blank">____</span> her degree at ULB in 2024.',
+  o:['has obtained','obtained','had obtained','was obtaining'], a:1,
+  f:'date précise → past simple', why:"In 2024 = moment précis terminé → past simple, jamais present perfect."},
+ {s:'How long ago <span class="blank">____</span> the company?',
+  o:['have you joined','did you join','had you joined','do you join'], a:1,
+  f:'ago → past simple', why:"\"How long ago\" → past simple. (\"How long have you...\" → present perfect — nuance cruciale !)"},
+ {s:'How long <span class="blank">____</span> for this company?',
+  o:['did you work','have you been working','do you work','were you working'], a:1,
+  f:'how long (et ça continue) → perfect continuous', why:"Tu y travailles ENCORE → present perfect continuous. Compare avec \"how long ago\" → past."},
+ {s:'The email <span class="blank">____</span> yet. Can you check the server?',
+  o:['didn\u2019t receive','hasn\u2019t been received','wasn\u2019t received','hasn\u2019t received'], a:1,
+  f:'yet + passif → present perfect passif', why:"L'email SUBIT (on le reçoit) + yet → present perfect PASSIF : hasn't been received."},
+ {s:'While the CEO <span class="blank">____</span>, the shareholders <span class="blank">____</span> notes.',
+  o:['spoke / took','was speaking / were taking','has spoken / have taken','speaks / take'], a:1,
+  f:'while + 2 actions parallèles', why:"Deux actions simultanées en cours dans le passé → past continuous des deux côtés."},
+ {s:'I <span class="blank">____</span> TV when suddenly the screen <span class="blank">____</span> black.',
+  o:['watched / was going','was watching / went','have watched / went','was watching / was going'], a:1,
+  f:'action longue + action soudaine', why:"En cours (was watching) + interruption soudaine et courte (went) au past simple."},
+ {s:'This building <span class="blank">____</span> since the 2008 crisis.',
+  o:['isn\u2019t renovated','hasn\u2019t been renovated','wasn\u2019t renovated','hadn\u2019t been renovated'], a:1,
+  f:'since → present perfect passif', why:"Since + ça dure encore + le bâtiment subit → hasn't been renovated."},
+ {s:'Next week, the results <span class="blank">____</span> by the board before they are published.',
+  o:['will check','will be checked','are checking','have been checked'], a:1,
+  f:'futur passif', why:"Les résultats subissent → will be checked."},
+ {s:'I\u2019d rather you <span class="blank">____</span> smoking in the office.',
+  o:['stop','stopped','will stop','have stopped'], a:1,
+  f:'would rather + past simple', why:"\"I'd rather + sujet + past simple\" pour exprimer une préférence sur quelqu'un d'autre."},
+ {s:'It\u2019s time we <span class="blank">____</span> this meeting. Everyone is tired.',
+  o:['end','ended','will end','have ended'], a:1,
+  f:'It\u2019s time + past simple', why:"\"It's (high) time + past simple\" = il serait temps de... (sens présent malgré le passé)."},
+ {s:'He spoke slowly <span class="blank">____</span> everyone could understand.',
+  o:['so that','for','in order','because'], a:0,
+  f:'but : SO THAT + sujet', why:"Le but avec un sujet → so that + sujet + verbe. \"In order\" exigerait \"in order to + base\"."},
+ {s:'My laptop needs <span class="blank">____</span>. It\u2019s full of viruses.',
+  o:['to repair','repairing','repaired','repair'], a:1,
+  f:'need + -ING = sens passif', why:"Need + -ing = a besoin d'être réparé (sens passif). Équivalent : needs to be repaired."},
+ {s:'I look forward to <span class="blank">____</span> from you.',
+  o:['hear','hearing','have heard','heard'], a:1,
+  f:'look forward TO + -ING', why:"\"To\" est ici une préposition → verbe en -ing. Formule classique d'email !"},
+ {s:'She is used to <span class="blank">____</span> early, she has done it for years.',
+  o:['get up','getting up','got up','gets up'], a:1,
+  f:'BE used to + -ING ≠ used to + base', why:"BE used to + -ing = être habitué à. À ne pas confondre avec used to + base (habitude passée) !"},
+ {s:'The professor suggested <span class="blank">____</span> the conditionals again.',
+  o:['to revise','revising','revise','revised'], a:1,
+  f:'suggest + -ING', why:"Suggest n'est jamais suivi de \"to\" : suggest + -ing (ou suggest that + sujet)."},
+ {s:'Neither the manager nor the employees <span class="blank">____</span> happy with the decision.',
+  o:['is','are','was being','has been'], a:1,
+  f:'neither...nor → accord avec le plus proche', why:"L'accord se fait avec le sujet le plus proche (employees, pluriel) → are."},
+ {s:'The report, <span class="blank">____</span> was published yesterday, criticizes the new policy.',
+  o:['that','which','who','what'], a:1,
+  f:'virgule → WHICH', why:"Après une virgule (info bonus, non essentielle) → which, jamais that. Comme la Q14 de ton exam."},
+ {s:'The candidate <span class="blank">____</span> we interviewed yesterday has accepted the offer.',
+  o:['which','whom','what','whose'], a:1,
+  f:'personne + complément → WHOM', why:"Personne ET complément du verbe (we interviewed HIM) → whom. \"Who\" serait toléré à l'oral, mais whom est la forme correcte ici."},
+ {s:'By the time you read this email, I <span class="blank">____</span> the office.',
+  o:['will leave','will have left','left','am leaving'], a:1,
+  f:'by the time + présent → future perfect', why:"Parti AVANT que tu lises → will have left."},
+ {s:'The meeting <span class="blank">____</span> when I finally found the room.',
+  o:['already started','had already started','has already started','was already starting'], a:1,
+  f:'AVANT une action passée', why:"Commencée AVANT mon arrivée → past perfect."},
+ {s:'Salaries <span class="blank">____</span> by 5% last month after the negotiations.',
+  o:['raised','were raised','rose by themselves','have been raised'], a:1,
+  f:'last month + subir → past passive', why:"Les salaires subissent l'augmentation + moment précis → were raised. (On aurait pu dire \"salaries rose\" en actif intransitif.)"},
+ {s:'<span class="blank">____</span> being very expensive, the new software doesn\u2019t work properly.',
+  o:['Although','Despite','However','Even'], a:1,
+  f:'DESPITE + -ing/nom · ALTHOUGH + phrase', why:"Despite/In spite of + nom ou -ing. Although + sujet + verbe. However = adverbe entre deux phrases."}
+];
+
+// ===================== DATA : TIPS =====================
+var TIPS = [
+ {t:'La carte mentale des 3 formules',h:'<span class="f">TO BE + -ING → temps CONTINUS</span><span class="f">TO HAVE + participe passé → temps PERFECT</span><span class="f">TO BE + participe passé → voix PASSIVE</span>Avec ces 3 formules tu reconstruis TOUS les temps. Conjugue l\u2019auxiliaire au présent ou au passé pour changer d\u2019époque. <span class="ex">am playing / was playing · have played / had played · is made / was made</span>'},
+ {t:'Les mots-signaux (les indices qui trahissent le temps)',h:'<ul><li><span class="mk">yesterday, last year, in 2010, ago</span> → <b>Past Simple</b></li><li><span class="mk">now, at the moment, Look! Listen!</span> → <b>Present Continuous</b></li><li><span class="mk">just, already, yet, ever, never, since, for, so far, over the past few years</span> → <b>Present Perfect</b></li><li><span class="mk">since 8 a.m. / for 2 hours + accent sur la durée</span> → <b>Present Perfect Continuous</b></li><li><span class="mk">while, when + action interrompue</span> → <b>Past Continuous</b></li><li><span class="mk">before, after, by the time</span> (entre 2 actions passées) → <b>Past Perfect</b></li><li><span class="mk">always, usually, every day, horaires officiels</span> → <b>Present Simple</b></li><li><span class="mk">by + moment futur</span> → <b>Future Perfect</b> (will have + p.p.)</li></ul>'},
+ {t:'SINCE vs FOR (le grand classique)',h:'<span class="f">SINCE + point de départ précis · FOR + durée</span><ul><li><span class="ex">since 2020, since Monday, since 8 a.m., since she graduated</span></li><li><span class="ex">for 2 hours, for a long time, for years</span></li></ul><span class="warn">Q48 de ton exam :</span> "We haven\u2019t had a training manager <b>for</b> a long time" — durée → FOR, et present perfect car ça dure encore.'},
+ {t:'Present Perfect ≠ Passé composé (LE piège francophone)',h:'La forme ressemble au passé composé mais l\u2019usage est totalement différent. Le present perfect = action passée <span class="mk">avec un lien au présent</span>.<ul><li><span class="ex">She has lost her keys → elle ne peut pas entrer MAINTENANT</span></li><li><span class="ex">I visited London last year</span> → moment précis terminé = <b>past simple</b>, jamais perfect !</li></ul><span class="warn">Règle d\u2019or : si tu peux dire QUAND précisément (yesterday, in 2010, ago), c\u2019est PAST SIMPLE.</span> Et en anglais c\u2019est toujours HAVE, jamais BE : <span class="ex">I have fallen</span> (pas "I am fallen").'},
+ {t:'Les 3 conditionnels en 10 secondes',h:'<span class="f">1 — Réel : If + présent → WILL</span><span class="ex">If it rains, we will cancel the barbecue.</span><span class="f">2 — Imaginaire présent : If + past simple → WOULD</span><span class="ex">If you found a wallet, would you hand it in?</span><span class="f">3 — Regret du passé : If + past perfect → WOULD HAVE + p.p.</span><span class="ex">If only I had waited, I wouldn\u2019t have missed her.</span><span class="warn">JAMAIS will/would dans la partie "if" !</span>'},
+ {t:'WILL vs GOING TO vs PRESENT CONTINUOUS (futur)',h:'<ul><li><span class="mk">WILL</span> = décision sur le moment, promesse, prédiction-opinion. <span class="ex">OK, I will help you. / I\u2019m sure you will pass.</span></li><li><span class="mk">GOING TO</span> = plan décidé OU prédiction avec preuves visibles. <span class="ex">Oil stocks are running out → the price is going to rise (Q53 !)</span></li><li><span class="mk">PRESENT CONTINUOUS</span> = arrangement fixé (agenda, billets). <span class="ex">We are going to the cinema tonight, we have the tickets.</span></li><li><span class="mk">PRESENT SIMPLE</span> = horaires officiels. <span class="ex">The train leaves at 9:15.</span></li></ul>'},
+ {t:'La voix passive (et le modal passif de la Q2)',h:'<span class="f">BE + participe passé (+ by agent)</span>Le sujet SUBIT l\u2019action. Conjugue BE pour changer le temps :<ul><li><span class="ex">is made (présent) · was built (passé) · will be sent (futur) · has been done (perfect) · is being repaired (continuous)</span></li></ul><span class="f">Modal passif : MODAL + BE + participe passé</span><span class="ex">The contract cannot be changed. (Q2 de ton exam !)</span><span class="ex">The homework should be finished.</span>'},
+ {t:'SHOULD(N\u2019T) HAVE + p.p. — le regret',h:'<span class="f">should have + participe passé = regret · shouldn\u2019t have + p.p. = critique</span><ul><li><span class="ex">You shouldn\u2019t have said that.</span> (tu n\u2019aurais pas dû)</li><li><span class="ex">I should have studied earlier.</span> (j\u2019aurais dû...)</li></ul>'},
+ {t:'Pronoms relatifs : which / that / who / whom',h:'<ul><li><span class="mk">WHICH</span> → choses, souvent <b>avec virgules</b> (info bonus). <span class="ex">The product, which is famous, sells well.</span></li><li><span class="mk">THAT</span> → info essentielle, <b>pas après une virgule</b>. <span class="ex">The product that I bought is expensive.</span></li><li><span class="mk">WHO</span> = sujet · <span class="mk">WHOM</span> = complément. <span class="ex">The man who called me / The woman whom I met.</span></li></ul><span class="warn">Q14 de ton exam : "Our main product, ___ is sold worldwide" → virgule → WHICH.</span>'},
+ {t:'RISE vs RAISE (piège de la Q53)',h:'<ul><li><span class="mk">RISE</span> (rose, risen) = monter, intransitif (pas de complément). <span class="ex">Prices rise.</span></li><li><span class="mk">RAISE</span> (raised) = augmenter QUELQUE CHOSE, transitif. <span class="ex">They raised prices.</span></li></ul>"The price will raise" est donc FAUX → "is going to rise".'},
+ {t:'Stratégie examen (QCM, 1 pt / bonne réponse)',h:'<ul><li>1. <span class="mk">Cherche le mot-signal</span> AVANT de regarder les options (yesterday ? since ? while ? virgule ? by ?).</li><li>2. <span class="mk">Élimine</span> les impossibilités grammaticales (will après if, perfect avec yesterday/ago...).</li><li>3. Pour les doubles blancs (Q48, Q55), <span class="mk">vérifie les DEUX parties</span> — une seule fausse élimine l\u2019option.</li><li>4. Méfie-toi de la traduction littérale : le present perfect n\u2019existe pas en français !</li><li>5. Verbe au passif ou actif ? Demande-toi : <span class="mk">le sujet FAIT ou SUBIT l\u2019action ?</span></li></ul>'}
+];
+
+// ===================== ENGINE =====================
+var xp=0, good=0, total=0, streak=0;
+function updStats(){
+  document.getElementById('stXp').textContent=xp;
+  document.getElementById('stStreak').textContent=streak;
+  document.getElementById('stAcc').textContent= total? Math.round(good/total*100)+'%':'--%';
+}
+function comboFx(){
+  if(streak<2) return;
+  var c=document.getElementById('combo');
+  c.textContent='COMBO x'+streak;
+  c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+// ---- Mode 1 : type the tense ----
+var deck1=shuffle(Q1.slice()), i1=0, locked1=false;
+function render1(){
+  if(i1>=deck1.length){deck1=shuffle(Q1.slice());i1=0}
+  locked1=false;
+  var q=deck1[i1];
+  document.getElementById('prog1').style.width=(i1/deck1.length*100)+'%';
+  document.getElementById('q1s').innerHTML=q.s;
+  var inp=document.getElementById('q1i');
+  inp.value=''; inp.className='tinput'; inp.disabled=false;
+  document.getElementById('q1f').className='fb';
+  document.getElementById('q1e').className='explain';
+  document.getElementById('q1n').className='next';
+  inp.focus();
+}
+function answer1(){
+  if(locked1) return;
+  var inp=document.getElementById('q1i');
+  if(!inp.value.trim()) return;
+  locked1=true; inp.disabled=true;
+  var q=deck1[i1];
+  total++;
+  var win=checkAnswer(inp.value,q.a);
+  if(win){ inp.classList.add('good'); good++; streak++; xp+=15+streak*2; comboFx(); }
+  else{ inp.classList.add('bad'); streak=0; }
+  var f=document.getElementById('q1f');
+  f.textContent= win? '◤ CORRECT — +'+(15+streak*2)+' XP':'◢ RATÉ';
+  f.className='fb show '+(win?'win':'lose');
+  var e=document.getElementById('q1e');
+  e.innerHTML='Réponse : <span class="ans">'+T[q.a].n+'</span><br><span class="formula">'+q.f+'</span>Indice : <span class="clue">'+q.clue+'</span> — '+q.why;
+  e.className='explain show';
+  document.getElementById('q1n').className='next show';
+  updStats();
+}
+document.getElementById('q1v').onclick=answer1;
+document.getElementById('q1i').addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'){ if(locked1){i1++;render1();} else answer1(); }
+});
+document.getElementById('q1n').onclick=function(){i1++;render1()};
+document.getElementById('q1h').onclick=function(){
+  document.getElementById('q1cheat').classList.toggle('show');
+};
+
+// ---- Mode 2 : exam MCQ ----
+var deck2=shuffle(Q2.slice()), i2=0;
+function render2(){
+  if(i2>=deck2.length){deck2=shuffle(Q2.slice());i2=0}
+  var q=deck2[i2];
+  document.getElementById('prog2').style.width=(i2/deck2.length*100)+'%';
+  document.getElementById('q2s').innerHTML=q.s;
+  var box=document.getElementById('q2o'); box.innerHTML='';
+  document.getElementById('q2f').className='fb';
+  document.getElementById('q2e').className='explain';
+  document.getElementById('q2n').className='next';
+  q.o.forEach(function(txt,idx){
+    var d=document.createElement('div'); d.className='opt';
+    d.innerHTML='<span class="k">'+String.fromCharCode(97+idx)+')</span>'+txt;
+    d.onclick=function(){answer2(d,idx,q)};
+    box.appendChild(d);
+  });
+}
+function answer2(el,idx,q){
+  total++;
+  var box=document.getElementById('q2o');
+  Array.prototype.forEach.call(box.children,function(c){c.classList.add('lock')});
+  var win=(idx===q.a);
+  if(win){ el.classList.add('good'); good++; streak++; xp+=15+streak*2; comboFx(); }
+  else{ el.classList.add('bad'); streak=0; box.children[q.a].classList.add('good'); }
+  var f=document.getElementById('q2f');
+  f.textContent= win? '◤ CORRECT — +'+(15+streak*2)+' XP':'◢ RATÉ';
+  f.className='fb show '+(win?'win':'lose');
+  var e=document.getElementById('q2e');
+  e.innerHTML='<span class="formula">'+q.f+'</span>'+q.why;
+  e.className='explain show';
+  document.getElementById('q2n').className='next show';
+  updStats();
+}
+document.getElementById('q2n').onclick=function(){i2++;render2()};
+
+// ---- Tips ----
+var tbox=document.getElementById('tips');
+TIPS.forEach(function(t,i){
+  var d=document.createElement('div'); d.className='tip';
+  d.innerHTML='<div class="tip-h"><span class="tip-num">'+String(i+1).padStart(2,'0')+'</span><h3>'+t.t+'</h3><span class="arr">▶</span></div><div class="tip-b">'+t.h+'</div>';
+  d.querySelector('.tip-h').onclick=function(){d.classList.toggle('open')};
+  tbox.appendChild(d);
+});
+
+// ---- Tabs ----
+document.querySelectorAll('.tab').forEach(function(tb){
+  tb.onclick=function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on')});
+    tb.classList.add('on');
+    document.getElementById(tb.dataset.p).classList.add('on');
+  };
+});
+
+render1(); render2(); updStats();
+</script>
+</body>
+</html>
